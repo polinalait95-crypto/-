@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -228,6 +229,22 @@ a{color:var(--blue);text-decoration:none;}
 .chip button{border:none;background:none;color:var(--muted2);cursor:pointer;font-size:12px;padding:0;}
 .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
 
+/* ============ FORMS (НОВОЕ, раздел 11) ============ */
+.forms-layout{display:flex;gap:16px;align-items:flex-start;}
+.forms-list-col{width:280px;flex-shrink:0;}
+.form-card{padding:12px;border-radius:8px;cursor:pointer;margin-bottom:6px;border:1px solid transparent;}
+.form-card:hover{background:#f2f3f6;}
+.form-card.active{background:var(--blue-light);border-color:var(--blue);}
+.form-card .fc-title{font-weight:600;font-size:13.5px;margin-bottom:4px;}
+.form-card .fc-meta{font-size:11.5px;color:var(--muted);display:flex;gap:8px;align-items:center;}
+.forms-detail{flex:1;min-width:0;}
+.q-row{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;background:var(--panel);}
+.q-row .q-num{color:var(--muted2);font-size:12px;font-weight:700;width:20px;flex-shrink:0;padding-top:2px;}
+.q-row .q-body{flex:1;min-width:0;}
+.q-row .q-text{font-size:13.5px;margin-bottom:5px;}
+.q-type-pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bg);border:1px solid var(--border);color:var(--muted);margin-right:6px;}
+.q-required{color:var(--red);font-size:11px;font-weight:600;}
+.branch-note{margin-top:8px;padding:8px 10px;background:#eaf1ff;border:1px dashed var(--blue);border-radius:6px;font-size:12px;color:#2559c9;}
 .kb-toolbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;}
 .fmt-select{border:1px solid var(--border);border-radius:6px;background:var(--panel);font-size:12px;padding:4px 6px;height:29px;max-width:110px;}
 .picker-pop{position:absolute;z-index:50;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:8px;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-width:260px;}
@@ -413,6 +430,14 @@ a{color:var(--blue);text-decoration:none;}
         </div>
       </div>
 
+      <!-- FORMS (НОВОЕ, п.11) -->
+      <div class="view" id="view-forms">
+        <div class="forms-layout">
+          <div class="forms-list-col card" style="padding:10px;" id="formsListCol"></div>
+          <div class="forms-detail" id="formsDetail"></div>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -530,6 +555,45 @@ a{color:var(--blue);text-decoration:none;}
   </div>
 </div>
 
+<!-- NEW FORM MODAL (НОВОЕ, п.11) -->
+<div class="overlay" id="newFormModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Новая форма<span class="new-flag">НОВОЕ</span></h3><button class="x-close" onclick="closeModal('newFormModal')"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Шаблон</label>
+        <select id="formTemplate"><option>Заявка на отпуск</option><option>Обратная связь</option><option>Регистрация на мероприятие</option><option>Опрос удовлетворённости</option><option>Пустая форма</option></select>
+      </div>
+      <div class="form-row"><label>Название формы</label><input type="text" id="formTitleInput" placeholder="Например: Опрос по итогам квартала"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('newFormModal')">Отмена</button>
+      <button class="btn primary" onclick="createNewForm()">Создать</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW QUESTION MODAL (НОВОЕ, п.11) -->
+<div class="overlay" id="newQuestionModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Новый вопрос<span class="new-flag">НОВОЕ</span></h3><button class="x-close" onclick="closeModal('newQuestionModal')"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Тип вопроса</label>
+        <select id="qTypeInput">
+          <option value="text">Текст</option><option value="number">Число</option><option value="date">Дата</option>
+          <option value="choice">Один из списка</option><option value="multichoice">Несколько из списка</option>
+          <option value="scale">Шкала оценки</option><option value="file">Вложение файла</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Текст вопроса</label><input type="text" id="qTextInput" placeholder="Например: Ваш email"></div>
+      <div class="form-row" style="display:flex;align-items:center;gap:8px;"><input type="checkbox" class="checkbox" id="qRequiredInput" checked><label style="margin:0;">Обязательный вопрос</label></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('newQuestionModal')">Отмена</button>
+      <button class="btn primary" onclick="addQuestionToForm()">Добавить</button>
+    </div>
+  </div>
+</div>
+
 <!-- DISK PICKER MODAL -->
 <div class="overlay" id="pickerModal">
   <div class="modal">
@@ -634,6 +698,7 @@ const MENU = [
       {id:'disk', label:'Диск', icon:'folder', newTag:true},
       {id:'mail', label:'Почта', icon:'mail', count:9, newTag:true},
       {id:'kb', label:'База знаний', icon:'book', newTag:true},
+      {id:'forms', label:'Формы', icon:'clipboard', newTag:true},
       {id:'admin', label:'Администрирование', icon:'settings', newTag:true},
   ]},
   {id:'calls', label:'Мои звонки', icon:'phone'},
@@ -647,7 +712,7 @@ const MENU = [
   {id:'qa', label:'QA-доска релизов', icon:'clipboard'},
   {id:'settings', label:'Настройки', icon:'settings'},
 ];
-const MODULE_TITLES = {home:'Главная', disk:'Диск', mail:'Почта', kb:'База знаний', editor:'Редактор', admin:'Администрирование'};
+const MODULE_TITLES = {home:'Главная', disk:'Диск', mail:'Почта', kb:'База знаний', editor:'Редактор', admin:'Администрирование', forms:'Формы'};
 let currentView = 'home';
 
 function renderSidebar(){
@@ -689,6 +754,7 @@ function selectModule(id){
     document.getElementById('view-'+id).classList.add('active');
     if(id==='mail'){ renderMailFolders(); renderMailList(); }
     if(id==='admin'){ renderAdminTabs(); }
+    if(id==='forms'){ renderFormsList(); renderFormDetail(); }
   } else {
     const item = MENU.find(m=>m.id===id) || {};
     document.getElementById('moduleBar').innerHTML = `<span class="mb-title">${item.label||'Раздел'}</span>`;
@@ -724,6 +790,10 @@ function renderModuleBar(id){
       <button class="btn primary" onclick="toast('Ссылка на статью отправлена по почте (демо)')">Отправить по почте</button>`;
   } else if(id==='admin'){
     bar.innerHTML = `<span class="mb-title">${icon('settings')} Администрирование</span><span class="muted" style="font-size:12px;">Доступно только роли «Администратор» — вид пользователя не меняется</span>`;
+  } else if(id==='forms'){
+    bar.innerHTML = `<span class="mb-title">${icon('clipboard')} Формы</span>
+      <div class="mb-search">${icon('search')}<input placeholder="Поиск по формам..."></div>
+      <button class="btn primary" onclick="openModal('newFormModal')">+ Новая форма</button>`;
   }
 }
 
@@ -1262,6 +1332,146 @@ const ADMIN_RENDER = {
 function toggleSmartFolderBtn(val){
   const btn = document.getElementById('smartFolderBtn');
   if(btn) btn.style.display = val && val.trim() ? 'inline-flex' : 'none';
+}
+
+/* ============ FORMS (НОВОЕ, п.11) ============ */
+const FORM_TEMPLATES = {
+  'Заявка на отпуск': [
+    {type:'date', text:'Дата начала отпуска', required:true},
+    {type:'date', text:'Дата окончания отпуска', required:true},
+    {type:'choice', text:'Тип отпуска', required:true, options:['Основной','За свой счёт','По болезни']},
+    {type:'file', text:'Скан заявления (если требуется)', required:false},
+  ],
+  'Обратная связь': [
+    {type:'scale', text:'Оцените качество работы отдела (1–5)', required:true},
+    {type:'text', text:'Что можно улучшить?', required:false},
+  ],
+  'Регистрация на мероприятие': [
+    {type:'text', text:'ФИО', required:true},
+    {type:'choice', text:'Формат участия', required:true, options:['Очно','Онлайн']},
+  ],
+  'Опрос удовлетворённости': [
+    {type:'scale', text:'Насколько вам комфортно работать в компании? (1–5)', required:true},
+    {type:'text', text:'Что можно улучшить?', required:false},
+  ],
+  'Пустая форма': [],
+};
+const QTYPE_LABELS = {text:'Текст', number:'Число', date:'Дата', choice:'Один из списка', multichoice:'Несколько из списка', scale:'Шкала оценки', file:'Вложение файла'};
+let formIdCounter = 4;
+const FORMS = [
+  {id:'form1', title:'Заявка на отпуск', status:'published', access:'employees', external:false,
+   questions:[
+     {id:'q1', type:'date', text:'Дата начала отпуска', required:true},
+     {id:'q2', type:'date', text:'Дата окончания отпуска', required:true},
+     {id:'q3', type:'choice', text:'Тип отпуска', required:true, options:['Основной','За свой счёт','По болезни']},
+     {id:'q4', type:'file', text:'Скан заявления (если требуется)', required:false},
+   ],
+   responses:[
+     {who:'Мария К.', date:'18.08.2026', summary:'01.09–14.09, основной'},
+     {who:'Пётр С.', date:'15.08.2026', summary:'20.08–22.08, за свой счёт'},
+   ]},
+  {id:'form2', title:'Опрос удовлетворённости сотрудников', status:'draft', access:'employees', external:false,
+   questions:[
+     {id:'q1', type:'scale', text:'Насколько вам комфортно работать в компании? (1–5)', required:true},
+     {id:'q2', type:'text', text:'Что можно улучшить?', required:false},
+   ], responses:[]},
+  {id:'form3', title:'Заявка на закупку офисной мебели', status:'published', access:'employees', external:false,
+   questions:[
+     {id:'q1', type:'text', text:'Что нужно купить (наименование)', required:true},
+     {id:'q2', type:'number', text:'Количество, шт.', required:true},
+     {id:'q3', type:'number', text:'Ориентировочная сумма, ₽', required:true},
+     {id:'q4', type:'choice', text:'Отдел-инициатор', required:true, options:['Продажи','Маркетинг','Бухгалтерия','Другое']},
+     {id:'q5', type:'file', text:'Приложите счёт/КП поставщика (если есть)', required:false},
+     {id:'q6', type:'choice', text:'Кто согласует заявку', required:true, options:['Руководитель отдела','Финансовый директор']},
+   ],
+   responses:[
+     {who:'Иванов И.И.', date:'12.08.2026', summary:'Кресло офисное, 3 шт., ≈45 000 ₽, согласует финдиректор'},
+     {who:'Смирнова А.', date:'10.08.2026', summary:'Шкаф для документов, 1 шт., ≈18 000 ₽, согласует рук. отдела'},
+   ]},
+];
+let currentFormId = 'form1', currentFormTab = 'questions';
+
+function renderFormsList(){
+  document.getElementById('formsListCol').innerHTML = FORMS.map(f=>`
+    <div class="form-card ${f.id===currentFormId?'active':''}" onclick="selectForm('${f.id}')">
+      <div class="fc-title">${f.title}</div>
+      <div class="fc-meta">
+        <span class="status-pill ${f.status}">${f.status==='published'?icon('checkIcon')+' Опубликована':icon('edit2')+' Черновик'}</span>
+        <span>${f.responses.length} ответ(ов)</span>
+      </div>
+    </div>`).join('');
+}
+function selectForm(id){ currentFormId = id; currentFormTab = 'questions'; renderFormsList(); renderFormDetail(); }
+
+function createNewForm(){
+  const tpl = document.getElementById('formTemplate').value;
+  const title = document.getElementById('formTitleInput').value.trim() || tpl;
+  formIdCounter++;
+  const id = 'form'+formIdCounter;
+  const questions = (FORM_TEMPLATES[tpl]||[]).map((q,i)=>({id:'q'+(i+1), ...q}));
+  FORMS.push({id, title, status:'draft', access:'employees', external:false, questions, responses:[]});
+  closeModal('newFormModal');
+  document.getElementById('formTitleInput').value = '';
+  selectForm(id);
+  toast('Форма «'+title+'» создана из шаблона «'+tpl+'»');
+}
+
+function formTabsBar(form){
+  const tabs = [{id:'questions',label:'Вопросы'},{id:'responses',label:'Ответы ('+form.responses.length+')'},{id:'access',label:'Доступ'}];
+  return `<div class="tabs" style="margin-bottom:14px;">${tabs.map(t=>`<div class="tab ${t.id===currentFormTab?'active':''}" onclick="setFormTab('${t.id}')">${t.label}</div>`).join('')}</div>`;
+}
+function setFormTab(id){ currentFormTab = id; renderFormDetail(); }
+
+function renderFormDetail(){
+  const form = FORMS.find(f=>f.id===currentFormId);
+  const box = document.getElementById('formsDetail');
+  if(!form){ box.innerHTML = '<div class="muted">Выберите форму слева</div>'; return; }
+  let head = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:16px;font-weight:700;">${form.title}</div>
+      <button class="btn small" onclick="toast('Ссылка на форму скопирована')">${icon('link')} Скопировать ссылку</button>
+    </div>` + formTabsBar(form);
+
+  let body = '';
+  if(currentFormTab === 'questions'){
+    body = form.questions.map((q,i)=>`
+      <div class="q-row">
+        <div class="q-num">${i+1}.</div>
+        <div class="q-body">
+          <div class="q-text">${q.text} ${q.required?'<span class="q-required">обязательный</span>':''}</div>
+          <span class="q-type-pill">${QTYPE_LABELS[q.type]}</span>
+          ${q.options?q.options.map(o=>`<span class="q-type-pill">${o}</span>`).join(''):''}
+          ${(q.type==='choice' && i===0 && form.questions.length>2)?`<div class="branch-note">${icon('link')} Ветвление: если выбран вариант «По болезни» — показать дополнительный вопрос «Приложите больничный лист».<span class="new-flag">НОВОЕ</span></div>`:''}
+        </div>
+      </div>`).join('') || '<div class="muted" style="padding:16px;">В форме пока нет вопросов</div>';
+    body += `<button class="btn" onclick="openModal('newQuestionModal')">+ Добавить вопрос</button>`;
+  } else if(currentFormTab === 'responses'){
+    body = `<table class="admin-table"><thead><tr><th>Кто ответил</th><th>Дата</th><th>Ответ (сводно)</th></tr></thead><tbody>
+      ${form.responses.map(r=>`<tr><td>${r.who}</td><td>${r.date}</td><td>${r.summary}</td></tr>`).join('') || '<tr><td colspan="3" class="muted" style="padding:14px;">Ответов пока нет</td></tr>'}
+      </tbody></table>
+      <button class="btn small" style="margin-top:12px;" onclick="toast('Ответы экспортированы в Excel и сохранены на Диске')">${icon('save')} Экспортировать в Excel (на Диск)</button>`;
+  } else if(currentFormTab === 'access'){
+    body = `<div class="card admin-card">
+      <div class="role-row"><span>Все сотрудники компании</span><input type="radio" name="formAccess" ${form.access==='employees'?'checked':''} onclick="toast('Доступ обновлён')"></div>
+      <div class="role-row"><span>Только отдел HR</span><input type="radio" name="formAccess" onclick="toast('Доступ обновлён')"></div>
+      <div class="role-row"><span>Внешние респонденты (публичная ссылка, вход не нужен)</span><input type="radio" name="formAccess" ${form.external?'checked':''} onclick="toast('Доступ обновлён')"></div>
+      <div style="margin-top:14px;display:flex;align-items:center;gap:8px;"><input type="checkbox" class="checkbox" checked><span class="muted" style="font-size:12.5px;">Один ответ на пользователя</span></div>
+      <div style="margin-top:8px;display:flex;align-items:center;gap:8px;"><input type="checkbox" class="checkbox"><span class="muted" style="font-size:12.5px;">Приём ответов ограничен по датам</span></div>
+    </div>`;
+  }
+  box.innerHTML = head + body;
+}
+
+function addQuestionToForm(){
+  const form = FORMS.find(f=>f.id===currentFormId);
+  const type = document.getElementById('qTypeInput').value;
+  const text = document.getElementById('qTextInput').value.trim() || 'Новый вопрос';
+  const required = document.getElementById('qRequiredInput').checked;
+  form.questions.push({id:'q'+(form.questions.length+1), type, text, required});
+  document.getElementById('qTextInput').value = '';
+  closeModal('newQuestionModal');
+  renderFormsList();
+  renderFormDetail();
+  toast('Вопрос добавлен в форму');
 }
 
 /* ============ INIT ============ */
